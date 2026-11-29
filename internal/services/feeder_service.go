@@ -37,6 +37,9 @@ func (s *feederService) RegisterFeeder(ctx context.Context, feeder *models.Feede
 		if errors.Is(err, repositories.ErrDuplicate) {
 			return ErrFeederAlreadyExists
 		}
+		if errors.Is(err, repositories.ErrForeignKeyViolation) {
+			return ErrHouseNotFound
+		}
 		return fmt.Errorf("register feeder: %w", err)
 	}
 

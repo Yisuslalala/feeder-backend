@@ -3,9 +3,12 @@ package repositories
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"feeder-backend/internal/models"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type FeederRepository interface {
@@ -35,7 +38,12 @@ func (r *feederRepository) Create(ctx context.Context, feeder *models.Feeder) er
 	).Scan(&feeder.ID)
 
 	if err != nil {
-		return fmt.Errorf("Create feeder: %w", err)
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return ErrDuplicate
+		}
+
+		return fmt.Errorf("create feeder: %w", err)
 	}
 
 	return nil

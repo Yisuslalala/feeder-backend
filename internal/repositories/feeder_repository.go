@@ -43,6 +43,10 @@ func (r *feederRepository) Create(ctx context.Context, feeder *models.Feeder) er
 			return ErrDuplicate
 		}
 
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+			return ErrForeignKeyViolation
+		}
+
 		return fmt.Errorf("create feeder: %w", err)
 	}
 

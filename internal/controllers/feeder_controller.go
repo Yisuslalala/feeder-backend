@@ -54,6 +54,8 @@ func (c *FeederController) Create(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusBadRequest)
 		} else if errors.Is(err, services.ErrFeederAlreadyExists) {
 			w.WriteHeader(http.StatusConflict)
+		} else if errors.Is(err, services.ErrHouseNotFound) {
+			w.WriteHeader(http.StatusNotFound)
 		} else {
 			w.WriteHeader(http.StatusInternalServerError)
 		}

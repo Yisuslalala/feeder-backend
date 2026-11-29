@@ -8,4 +8,5 @@ var (
 	ErrEmailAlreadyExists  = errors.New("email already exists")
 	ErrInvalidCredentials  = errors.New("invalid credentials")
 	ErrHouseIDRequired     = errors.New("house_id is required")
+	ErrHouseNotFound       = errors.New("house not found")
 )

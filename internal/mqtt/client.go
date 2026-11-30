@@ -12,7 +12,12 @@ import (
 )
 
 func NewClient(cfg config.MQTTConfig) (paho.Client, error) {
-	broker := fmt.Sprintf("tcp://%s:%s", cfg.Host, cfg.Port)
+	scheme := "tcp"
+	if cfg.Port == "8883" {
+		scheme = "ssl"
+	}
+
+	broker := fmt.Sprintf("%s://%s:%s", scheme, cfg.Host, cfg.Port)
 
 	opts := paho.NewClientOptions().
 		AddBroker(broker).

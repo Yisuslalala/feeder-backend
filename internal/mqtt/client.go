@@ -1,9 +1,12 @@
 package mqtt
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	"feeder-backend/internal/config"
@@ -18,10 +21,11 @@ func NewClient(cfg config.MQTTConfig) (paho.Client, error) {
 	}
 
 	broker := fmt.Sprintf("%s://%s:%s", scheme, cfg.Host, cfg.Port)
+	clientID := uniqueClientID(cfg.ClientID)
 
 	opts := paho.NewClientOptions().
 		AddBroker(broker).
-		SetClientID(cfg.ClientID).
+		SetClientID(clientID).
 		SetConnectTimeout(5 * time.Second)
 
 	if cfg.User != "" {
@@ -47,8 +51,21 @@ func NewClient(cfg config.MQTTConfig) (paho.Client, error) {
 		return nil, fmt.Errorf("connecting to MQTT broker %s: %w", broker, err)
 	}
 
-	log.Println("connection to MQTT broker", broker)
+	log.Printf("connection to MQTT broker %s as %s", broker, clientID)
 
 	return client, nil
+}
 
+func uniqueClientID(base string) string {
+	host, err := os.Hostname()
+	if err != nil || host == "" {
+		host = "unknown"
+	}
+
+	suffix := make([]byte, 4)
+	if _, err := rand.Read(suffix); err != nil {
+		return fmt.Sprintf("%s-%s-%d", base, host, time.Now().UnixNano())
+	}
+
+	return fmt.Sprintf("%s-%s-%s", base, host, hex.EncodeToString(suffix))
 }

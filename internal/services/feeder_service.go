@@ -26,14 +26,20 @@ func NewFeederService(repo repositories.FeederRepository) FeederService {
 
 func (s *feederService) RegisterFeeder(ctx context.Context, feeder *models.Feeder) error {
 	if feeder.HouseID == 0 {
-		return errors.New("house_id is required")
+		return ErrHouseIDRequired
 	}
 
 	if feeder.MacAddress == "" {
-		return errors.New("mac_address is required")
+		return ErrMacAddressRequired
 	}
 
 	if err := s.repo.Create(ctx, feeder); err != nil {
+		if errors.Is(err, repositories.ErrDuplicate) {
+			return ErrFeederAlreadyExists
+		}
+		if errors.Is(err, repositories.ErrForeignKeyViolation) {
+			return ErrHouseNotFound
+		}
 		return fmt.Errorf("register feeder: %w", err)
 	}
 

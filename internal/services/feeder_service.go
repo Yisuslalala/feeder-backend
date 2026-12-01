@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
+	"strings"
 
 	"feeder-backend/internal/models"
 	"feeder-backend/internal/repositories"
@@ -33,6 +35,12 @@ func (s *feederService) RegisterFeeder(ctx context.Context, feeder *models.Feede
 		return ErrMacAddressRequired
 	}
 
+	mac, err := normalizeMacAddress(feeder.MacAddress)
+	if err != nil {
+		return err
+	}
+	feeder.MacAddress = mac
+
 	if err := s.repo.Create(ctx, feeder); err != nil {
 		if errors.Is(err, repositories.ErrDuplicate) {
 			return ErrFeederAlreadyExists
@@ -44,4 +52,19 @@ func (s *feederService) RegisterFeeder(ctx context.Context, feeder *models.Feede
 	}
 
 	return nil
+}
+
+func normalizeMacAddress(raw string) (string, error) {
+	value := strings.TrimSpace(raw)
+
+	if len(value) == 12 {
+		value = value[0:2] + ":" + value[2:4] + ":" + value[4:6] + ":" + value[6:8] + ":" + value[8:10] + ":" + value[10:12]
+	}
+
+	mac, err := net.ParseMAC(value)
+	if err != nil || len(mac) != 6 {
+		return "", ErrInvalidMacAddress
+	}
+
+	return mac.String(), nil
 }

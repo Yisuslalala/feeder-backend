@@ -50,7 +50,7 @@ func (c *FeederController) Create(w http.ResponseWriter, r *http.Request) {
 
 	err := c.service.RegisterFeeder(r.Context(), &feeder)
 	if err != nil {
-		if errors.Is(err, services.ErrMacAddressRequired) || errors.Is(err, services.ErrHouseIDRequired) {
+		if errors.Is(err, services.ErrMacAddressRequired) || errors.Is(err, services.ErrInvalidMacAddress) || errors.Is(err, services.ErrHouseIDRequired) {
 			w.WriteHeader(http.StatusBadRequest)
 		} else if errors.Is(err, services.ErrFeederAlreadyExists) {
 			w.WriteHeader(http.StatusConflict)
